@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Muscle Bros — Building Men, Changing Lives</title>
+    <!--
+    =====================================================================
+    EMAIL SETUP INSTRUCTIONS (EmailJS — Free, No Backend Required)
+    =====================================================================
+    1. Go to https://www.emailjs.com and create a free account
+    2. Click "Add New Service" — connect Gmail, Outlook, or any email
+    3. Click "Email Templates" → "Create New Template"
+    4. In the template, paste the HTML from the WELCOME EMAIL TEMPLATE
+       section below (in the script comments)
+    5. Set:  Subject = "Welcome to Muscle Bros, {{first_name}}! 💪"
+             To Email = {{to_email}}
+    6. Copy your Service ID, Template ID, and Public Key
+    7. Replace the three placeholder values in the CONFIG section below
+    =====================================================================
+    WELCOME EMAIL TEMPLATE (paste into EmailJS template body):
+    =====================================================================
+    Hi {{first_name}},
+
+    Welcome to the Muscle Bros Brotherhood! 💪🔥
+
+    We've received your application and we're genuinely excited to have
+    you with us. Here's what happens next:
+
+    ✅ A mentor will contact you within 48 hours
+    ✅ You'll be matched with a partner gym near you in {{city}}
+    ✅ Your first month's supplement pack will be arranged
+    ✅ A personalised training plan will be built for you
+
+    YOUR APPLICATION SUMMARY
+    ──────────────────────
+    Name: {{first_name}} {{last_name}}
+    City: {{city}}
+    Experience Level: {{experience}}
+
+    Remember — you don't need to be fit to start. You just need to
+    show up. We'll handle everything else.
+
+    If you have any questions in the meantime, reply to this email
+    or reach us at hello@musclebros.org.
+
+    See you in the gym,
+    The Muscle Bros Team 🏋️
+
+    =====================================================================
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        :root {
+            --black: #080808;
+            --dark: #111111;
+            --dark-2: #181818;
+            --dark-3: #222222;
+            --orange: #FF6200;
+            --orange-hover: #e05500;
+            --orange-glow: rgba(255, 98, 0, 0.18);
+            --white: #ffffff;
+            --gray: #888888;
+            --light-gray: #cccccc;
+            --border: #282828;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ─── NAV ─── */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+            height: 70px;
+            background: rgba(8,8,8,0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 1.45rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: var(--white);
+            text-decoration: none;
+        }
+        .logo span { color: var(--orange); }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.8rem;
+            align-items: center;
+        }
+        .nav-links a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--white); }
+
+        .nav-cta {
+            background: var(--orange) !important;
+            color: var(--white) !important;
+            padding: 0.55rem 1.3rem;
+            border-radius: 6px;
+            font-weight: 700 !important;
+            transition: background 0.2s !important;
+        }
+        .nav-cta:hover { background: var(--orange-hover) !important; }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+        }
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--white);
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        /* Mobile overlay */
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: rgba(8,8,8,0.97);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2.5rem;
+        }
+        .mobile-overlay.open { display: flex; }
+        .mobile-overlay a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            transition: color 0.2s;
+        }
+        .mobile-overlay a:hover { color: var(--orange); }
+        .close-overlay {
+            position: absolute;
+            top: 1.5rem; right: 2rem;
+            font-size: 2rem;
+            background: none;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+        }
+
+        /* ─── BUTTONS ─── */
+        .btn-primary {
+            display: inline-block;
+            background: var(--orange);
+            color: var(--white);
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary:hover { background: var(--orange-hover); transform: translateY(-2px); }
+
+        .btn-outline {
+            display: inline-block;
+            background: transparent;
+            color: var(--white);
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: 2px solid var(--border);
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+
+        /* ─── HERO ─── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 9rem 2rem 5rem;
+            background: var(--black);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 60% at 15% 55%, rgba(255,98,0,0.14) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 85% 15%, rgba(255,98,0,0.07) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 860px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--orange-glow);
+            border: 1px solid rgba(255,98,0,0.35);
+            color: var(--orange);
+            padding: 0.35rem 1rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 1.75rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.8rem, 8vw, 6.5rem);
+            font-weight: 900;
+            line-height: 1.02;
+            letter-spacing: -3px;
+            margin-bottom: 1.5rem;
+        }
+        .hero h1 .accent { color: var(--orange); }
+
+        .hero-sub {
+            font-size: clamp(1rem, 2.2vw, 1.25rem);
+            color: #999999;
+            line-height: 1.75;
+            max-width: 580px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .hero-ctas {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: clamp(1.5rem, 4vw, 3.5rem);
+            margin-top: 4.5rem;
+            flex-wrap: wrap;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat-num {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--white);
+            letter-spacing: -1px;
+        }
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-top: 0.2rem;
+        }
+
+        /* ─── SECTIONS ─── */
+        section { padding: 6rem 2rem; }
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        .tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--orange);
+            margin-bottom: 0.85rem;
+        }
+
+        .section-h {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            line-height: 1.08;
+            margin-bottom: 1rem;
+        }
+
+        .section-p {
+            color: var(--gray);
+            font-size: 1.05rem;
+            line-height: 1.75;
+            max-width: 540px;
+        }
+
+        /* ─── MISSION ─── */
+        .mission { background: var(--dark); }
+
+        .mission-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: center;
+        }
+
+        .mission-img-wrap {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            aspect-ratio: 4/5;
+        }
+        .mission-img-wrap img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .img-caption {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.85));
+            padding: 2rem 1.5rem 1.5rem;
+            font-style: italic;
+            font-size: 0.95rem;
+            color: var(--light-gray);
+            font-weight: 600;
+        }
+
+        .mission-body p {
+            color: #aaaaaa;
+            line-height: 1.85;
+            margin-bottom: 1.4rem;
+        }
+
+        /* ─── OFFER ─── */
+        .offer { background: var(--black); }
+
+        .offer-header { text-align: center; margin-bottom: 4rem; }
+        .offer-header .section-p { margin: 0 auto; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .card {
+            background: var(--dark-2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.25rem 1.75rem;
+            transition: border-color 0.25s, transform 0.25s;
+        }
+        .card:hover { border-color: var(--orange); transform: translateY(-4px); }
+
+        .card-icon { font-size: 2.25rem; margin-bottom: 1.25rem; }
+        .card h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 0.6rem; }
+        .card p { color: var(--gray); line-height: 1.7; font-size: 0.9rem; }
+
+        /* ─── HOW ─── */
+        .how { background: var(--dark); }
+
+        .how-header { text-align: center; margin-bottom: 4rem; }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            position: relative;
+        }
+
+        .step { text-align: center; }
+        .step-num {
+            width: 58px; height: 58px;
+            background: var(--orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--white);
+            margin: 0 auto 1.25rem;
+        }
+        .step h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .step p { color: var(--gray); font-size: 0.875rem; line-height: 1.65; }
+
+        /* ─── STORIES ─── */
+        .stories { background: var(--black); }
+        .stories-header { text-align: center; margin-bottom: 4rem; }
+
+        .testimonials {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .t-card {
+            background: var(--dark-2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.75rem;
+        }
+
+        .stars { color: var(--orange); letter-spacing: 2px; margin-bottom: 1rem; font-size: 0.95rem; }
+
+        .t-quote {
+            color: #cccccc;
+            font-style: italic;
+            line-height: 1.75;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .t-author {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: var(--dark-3);
+            flex-shrink: 0;
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .a-name { font-weight: 700; font-size: 0.9rem; }
+        .a-role { font-size: 0.75rem; color: var(--gray); margin-top: 0.1rem; }
+
+        /* ─── IMPACT BANNER ─── */
+        .impact-bar {
+            background: var(--orange);
+            padding: 4.5rem 2rem;
+        }
+        .impact-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            text-align: center;
+        }
+        .i-num { font-size: 3rem; font-weight: 900; color: var(--white); letter-spacing: -2px; }
+        .i-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.8);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-top: 0.4rem;
+        }
+
+        /* ─── JOIN ─── */
+        .join { background: var(--dark); }
+
+        .join-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: start;
+        }
+
+        .join-info h2 {
+            font-size: clamp(2rem, 3.5vw, 2.8rem);
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            line-height: 1.1;
+            margin-bottom: 1.25rem;
+        }
+        .join-info > p { color: var(--gray); line-height: 1.75; margin-bottom: 2rem; }
+
+        .perks { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+        .perks li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #cccccc;
+            font-size: 0.9rem;
+        }
+        .perk-dot {
+            width: 22px; height: 22px;
+            flex-shrink: 0;
+            background: var(--orange-glow);
+            border: 1px solid rgba(255,98,0,0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            color: var(--orange);
+            font-weight: 900;
+        }
+
+        /* Form */
+        .form-box {
+            background: var(--dark-2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+        }
+        .form-box h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 0.35rem; }
+        .form-sub { color: var(--gray); font-size: 0.85rem; margin-bottom: 2rem; }
+
+        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        .fg { margin-bottom: 1.15rem; }
+        .fg label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #cccccc;
+            margin-bottom: 0.45rem;
+        }
+        .fg input, .fg select, .fg textarea {
+            width: 100%;
+            background: var(--dark-3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            color: var(--white);
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--orange); }
+        .fg select option { background: var(--dark-3); }
+        .fg textarea { resize: none; height: 85px; }
+
+        .form-btn {
+            width: 100%;
+            background: var(--orange);
+            color: var(--white);
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+            margin-top: 0.25rem;
+        }
+        .form-btn:hover { background: var(--orange-hover); }
+        .form-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .form-footnote { text-align: center; color: var(--gray); font-size: 0.75rem; margin-top: 0.85rem; }
+
+        .alert-box {
+            display: none;
+            padding: 0.9rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .alert-success {
+            background: rgba(34,197,94,0.12);
+            border: 1px solid rgba(34,197,94,0.35);
+            color: #4ade80;
+        }
+        .alert-error {
+            background: rgba(239,68,68,0.12);
+            border: 1px solid rgba(239,68,68,0.35);
+            color: #f87171;
+        }
+
+        /* ─── CONTACT ─── */
+        .contact { background: var(--black); }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .c-item .c-icon { font-size: 1.6rem; margin-bottom: 0.75rem; }
+        .c-item h4 { font-weight: 700; margin-bottom: 0.5rem; }
+        .c-item p, .c-item a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.9rem;
+            line-height: 1.65;
+        }
+        .c-item a:hover { color: var(--orange); }
+
+        /* ─── FOOTER ─── */
+        footer {
+            background: var(--dark);
+            border-top: 1px solid var(--border);
+            padding: 2.5rem 2rem;
+        }
+        .footer-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+        }
+        .footer-tagline { font-size: 0.78rem; color: var(--gray); margin-top: 0.2rem; }
+        .footer-links { display: flex; gap: 1.5rem; list-style: none; flex-wrap: wrap; }
+        .footer-links a { color: var(--gray); text-decoration: none; font-size: 0.8rem; transition: color 0.2s; }
+        .footer-links a:hover { color: var(--orange); }
+        .footer-copy { color: var(--gray); font-size: 0.78rem; text-align: right; }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 960px) {
+            .cards { grid-template-columns: 1fr 1fr; }
+            .steps { grid-template-columns: repeat(2, 1fr); }
+            .testimonials { grid-template-columns: 1fr 1fr; }
+            .impact-grid { grid-template-columns: repeat(2, 1fr); }
+            .mission-grid { grid-template-columns: 1fr; gap: 3rem; }
+            .mission-img-wrap { aspect-ratio: 16/9; }
+            .join-grid { grid-template-columns: 1fr; gap: 3rem; }
+            .contact-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            nav { padding: 0 1.25rem; }
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+
+            section { padding: 4rem 1.25rem; }
+
+            .cards { grid-template-columns: 1fr; }
+            .steps { grid-template-columns: 1fr 1fr; }
+            .testimonials { grid-template-columns: 1fr; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .row2 { grid-template-columns: 1fr; }
+            .footer-inner { flex-direction: column; text-align: center; }
+            .footer-copy { text-align: center; }
+            .hero-stats { gap: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav>
+    <a href="#home" class="logo">MUSCLE<span>BROS</span></a>
+    <ul class="nav-links">
+        <li><a href="#mission">Our Mission</a></li>
+        <li><a href="#offer">What We Offer</a></li>
+        <li><a href="#how">How It Works</a></li>
+        <li><a href="#stories">Stories</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="#join" class="nav-cta">Join Free</a></li>
+    </ul>
+    <button class="hamburger" onclick="openNav()" aria-label="Open menu">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<div class="mobile-overlay" id="mobileNav">
+    <button class="close-overlay" onclick="closeNav()">✕</button>
+    <a href="#mission" onclick="closeNav()">Our Mission</a>
+    <a href="#offer" onclick="closeNav()">What We Offer</a>
+    <a href="#how" onclick="closeNav()">How It Works</a>
+    <a href="#stories" onclick="closeNav()">Stories</a>
+    <a href="#contact" onclick="closeNav()">Contact</a>
+    <a href="#join" onclick="closeNav()" style="color:var(--orange)">Join Free →</a>
+</div>
+
+<!-- ─── HERO ─── -->
+<section class="hero" id="home">
+    <div class="hero-content">
+        <div class="badge">🏋️ Free for All Young Men · No Fees · No Conditions</div>
+        <h1>
+            Build Your Body.<br>
+            <span class="accent">Change Your Life.</span>
+        </h1>
+        <p class="hero-sub">
+            Muscle Bros gives free gym memberships, monthly supplements, and personal mentorship to young men — turning discipline in the gym into a better future on the streets.
+        </p>
+        <div class="hero-ctas">
+            <a href="#join" class="btn-primary">Apply for Free Membership</a>
+            <a href="#mission" class="btn-outline">Learn Our Mission</a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat">
+                <div class="stat-num">500+</div>
+                <div class="stat-label">Young Men Helped</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">12</div>
+                <div class="stat-label">Partner Gyms</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">100%</div>
+                <div class="stat-label">Free to Join</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">60+</div>
+                <div class="stat-label">Active Mentors</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── MISSION ─── -->
+<section class="mission" id="mission">
+    <div class="container">
+        <div class="mission-grid">
+            <div class="mission-img-wrap">
+                <img
+                    src="https://images.unsplash.com/photo-1534367610401-9f5ed68180aa?w=700&q=80&auto=format"
+                    alt="Young man training hard in a gym"
+                    loading="lazy"
+                />
+                <div class="img-caption">"The gym saved my life. Now I'm saving others." — Marcus, Muscle Bros Mentor</div>
+            </div>
+            <div class="mission-body">
+                <div class="tag">Our Mission</div>
+                <h2 class="section-h">We fight crime with iron and discipline</h2>
+                <p>Too many young men fall into the wrong crowd not because they are bad people — but because they have no direction, no community, and no one who believes in them. Muscle Bros exists to change that.</p>
+                <p>We believe the gym is more than a place to lift weights. It is a place to build identity, find brotherhood, and discover what real discipline feels like. When a young man walks into a Muscle Bros gym, he walks out with more than muscle — he walks out with purpose.</p>
+                <p>By removing every financial barrier — covering gym fees, supplements, and coaching — we make sure no young man is left behind simply because he cannot afford it. Every mentor we have was once where you are now. They know the streets. They know what it takes to turn things around.</p>
+                <a href="#join" class="btn-primary" style="margin-top:1.25rem">Join the Brotherhood</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── OFFER ─── -->
+<section class="offer" id="offer">
+    <div class="container">
+        <div class="offer-header">
+            <div class="tag">Everything We Provide</div>
+            <h2 class="section-h">Free. No strings attached.</h2>
+            <p class="section-p">Everything we offer costs you nothing. We are funded by donations and community partners so that money is never a reason a young man stays on the wrong path.</p>
+        </div>
+        <div class="cards">
+            <div class="card">
+                <div class="card-icon">🏋️‍♂️</div>
+                <h3>Free Gym Membership</h3>
+                <p>Full access to our network of partner gyms — equipment, classes, and facilities included. No trial period, no hidden fees. An ongoing membership at zero cost to you.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">💊</div>
+                <h3>Monthly Supplements</h3>
+                <p>Protein powder, creatine, vitamins, and recovery essentials delivered monthly, matched to your training programme. You spend nothing — we take care of the fuel.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🧑‍🤝‍🧑</div>
+                <h3>Personal Mentorship</h3>
+                <p>Every member is matched with a mentor — someone who has been exactly where you are. Weekly check-ins, honest conversations, goal setting, and genuine accountability.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">📋</div>
+                <h3>Custom Training Plans</h3>
+                <p>A dedicated coach builds your training plan based on where you are right now and where you want to be. Whether you've never touched a barbell or you train already — we start from you.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🧠</div>
+                <h3>Mental Health Support</h3>
+                <p>We work with counsellors who understand young men. Stress, trauma, anger, anxiety — talking to someone who truly gets it can change everything. No judgment, completely confidential.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">💼</div>
+                <h3>Life Skills & Employment</h3>
+                <p>CV writing, interview prep, job referrals, and business connections. We don't just build your body — we help you build the life around it. Many of our members found careers through this network.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── HOW IT WORKS ─── -->
+<section class="how" id="how">
+    <div class="container">
+        <div class="how-header">
+            <div class="tag">The Process</div>
+            <h2 class="section-h">Getting started takes minutes</h2>
+        </div>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <h3>Apply Online</h3>
+                <p>Fill in the short form below. Tell us a little about yourself and what you're looking for. No experience needed and all levels are welcome.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <h3>Meet Your Mentor</h3>
+                <p>Within 48 hours a Muscle Bros mentor will reach out — a phone call or a coffee. No pressure, no judgment. Just two people talking.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <h3>Start Training</h3>
+                <p>Get your gym access sorted, your plan built, and your first session booked. Your mentor will be there alongside you from day one.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <h3>Grow & Give Back</h3>
+                <p>As you progress, you become part of the brotherhood. Many of our members go on to become mentors themselves — passing on exactly what was given to them.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── STORIES ─── -->
+<section class="stories" id="stories">
+    <div class="container">
+        <div class="stories-header">
+            <div class="tag">Real Stories</div>
+            <h2 class="section-h">Lives that changed in the gym</h2>
+        </div>
+        <div class="testimonials">
+            <div class="t-card">
+                <div class="stars">★★★★★</div>
+                <p class="t-quote">"I was 17, no job, no direction, hanging around with the wrong crowd every day. Muscle Bros gave me something to show up for. Now I'm 21, a qualified personal trainer, and I mentor three lads myself. This programme genuinely saved my life."</p>
+                <div class="t-author">
+                    <div class="avatar"><img src="https://i.pravatar.cc/40?img=11" alt="Jordan" /></div>
+                    <div>
+                        <div class="a-name">Jordan T.</div>
+                        <div class="a-role">Member since 2021 · Now a Mentor</div>
+                    </div>
+                </div>
+            </div>
+            <div class="t-card">
+                <div class="stars">★★★★★</div>
+                <p class="t-quote">"College dropout, couldn't hold a job, at absolute rock bottom. My mum heard about Muscle Bros and pushed me to apply. The first day I walked into that gym I felt like I belonged somewhere for the first time in my life."</p>
+                <div class="t-author">
+                    <div class="avatar"><img src="https://i.pravatar.cc/40?img=15" alt="Darius" /></div>
+                    <div>
+                        <div class="a-name">Darius M.</div>
+                        <div class="a-role">Member since 2022 · Now a Security Manager</div>
+                    </div>
+                </div>
+            </div>
+            <div class="t-card">
+                <div class="stars">★★★★★</div>
+                <p class="t-quote">"The supplements alone would've cost me £60 a month I didn't have. But more than that — having a mentor who checked in every single week, who held me accountable when I wanted to quit — that's what actually changed me. You feel seen."</p>
+                <div class="t-author">
+                    <div class="avatar"><img src="https://i.pravatar.cc/40?img=17" alt="Kieran" /></div>
+                    <div>
+                        <div class="a-name">Kieran O.</div>
+                        <div class="a-role">Member since 2023 · Training for his first competition</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── IMPACT BANNER ─── -->
+<div class="impact-bar">
+    <div class="impact-grid">
+        <div>
+            <div class="i-num">500+</div>
+            <div class="i-label">Young Men Supported</div>
+        </div>
+        <div>
+            <div class="i-num">87%</div>
+            <div class="i-label">Stayed Out of Trouble</div>
+        </div>
+        <div>
+            <div class="i-num">£0</div>
+            <div class="i-label">Cost to Every Member</div>
+        </div>
+        <div>
+            <div class="i-num">60+</div>
+            <div class="i-label">Active Mentors</div>
+        </div>
+    </div>
+</div>
+
+<!-- ─── JOIN ─── -->
+<section class="join" id="join">
+    <div class="container">
+        <div class="join-grid">
+
+            <!-- Left side -->
+            <div class="join-info">
+                <div class="tag">Apply Now — It's Free</div>
+                <h2>Ready to make the change?</h2>
+                <p>No fee, no fitness test, no experience required. All we ask is that you show up willing to put in the work. We will take care of everything else — and we'll send a welcome email to your inbox the moment you apply.</p>
+                <ul class="perks">
+                    <li><div class="perk-dot">✓</div> Free full gym membership — no time limit</li>
+                    <li><div class="perk-dot">✓</div> Monthly supplement pack included</li>
+                    <li><div class="perk-dot">✓</div> Personal mentor assigned within 48 hours</li>
+                    <li><div class="perk-dot">✓</div> Custom training programme built for you</li>
+                    <li><div class="perk-dot">✓</div> Welcome email sent instantly on application</li>
+                    <li><div class="perk-dot">✓</div> Community of brothers behind you for life</li>
+                </ul>
+            </div>
+
+            <!-- Right side — Form -->
+            <div class="form-box">
+                <h3>Join Muscle Bros</h3>
+                <p class="form-sub">Fill in your details and we'll be in touch within 48 hours</p>
+
+                <div class="alert-box alert-success" id="successAlert">
+                    ✅ Application received! Check your inbox — a welcome email is on its way. A mentor will contact you within 48 hours. Welcome to the brotherhood.
+                </div>
+                <div class="alert-box alert-error" id="errorAlert">
+                    ❌ Something went wrong sending your welcome email. Your application was still received — email us at join@musclebros.org and we'll get you sorted.
+                </div>
+
+                <form id="joinForm" onsubmit="submitForm(event)" novalidate>
+                    <div class="row2">
+                        <div class="fg">
+                            <label for="fName">First Name *</label>
+                            <input type="text" id="fName" name="fName" placeholder="Jordan" required />
+                        </div>
+                        <div class="fg">
+                            <label for="lName">Last Name *</label>
+                            <input type="text" id="lName" name="lName" placeholder="Thompson" required />
+                        </div>
+                    </div>
+                    <div class="fg">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" placeholder="your@email.com" required />
+                    </div>
+                    <div class="fg">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="+44 7700 000000" />
+                    </div>
+                    <div class="row2">
+                        <div class="fg">
+                            <label for="age">Age *</label>
+                            <input type="number" id="age" name="age" placeholder="19" min="13" max="35" required />
+                        </div>
+                        <div class="fg">
+                            <label for="city">City *</label>
+                            <select id="city" name="city" required>
+                                <option value="" disabled selected>Select city</option>
+                                <option>London</option>
+                                <option>Birmingham</option>
+                                <option>Manchester</option>
+                                <option>Liverpool</option>
+                                <option>Leeds</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="fg">
+                        <label for="exp">Training Experience *</label>
+                        <select id="exp" name="exp" required>
+                            <option value="" disabled selected>Select your level</option>
+                            <option>Complete Beginner — never lifted before</option>
+                            <option>Some Experience — trained a handful of times</option>
+                            <option>Intermediate — training regularly already</option>
+                        </select>
+                    </div>
+                    <div class="fg">
+                        <label for="msg">Tell us about yourself (optional)</label>
+                        <textarea id="msg" name="msg" placeholder="What's your situation? What brought you here? What do you want to change? There are no wrong answers."></textarea>
+                    </div>
+                    <button type="submit" class="form-btn" id="submitBtn">Submit My Application →</button>
+                    <p class="form-footnote">Completely free. Completely confidential. We never share your details with anyone.</p>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ─── CONTACT ─── -->
+<section class="contact" id="contact">
+    <div class="container">
+        <div class="tag">Get In Touch</div>
+        <h2 class="section-h">We're here for you</h2>
+        <div class="contact-grid">
+            <div class="c-item">
+                <div class="c-icon">📧</div>
+                <h4>Email</h4>
+                <p>General enquiries:<br><a href="mailto:hello@musclebros.org">hello@musclebros.org</a></p>
+                <p style="margin-top:0.5rem">Applications:<br><a href="mailto:join@musclebros.org">join@musclebros.org</a></p>
+            </div>
+            <div class="c-item">
+                <div class="c-icon">📍</div>
+                <h4>Locations</h4>
+                <p>Partner gyms across:<br>London · Birmingham · Manchester</p>
+                <p style="margin-top:0.5rem"><a href="#join">Apply to find your nearest gym →</a></p>
+            </div>
+            <div class="c-item">
+                <div class="c-icon">📱</div>
+                <h4>Follow Us</h4>
+                <p>Real stories, updates, and motivation:</p>
+                <p style="margin-top:0.5rem">
+                    <a href="#" style="display:block;margin-bottom:0.25rem">Instagram — @musclebros_uk</a>
+                    <a href="#" style="display:block;margin-bottom:0.25rem">TikTok — @musclebros_uk</a>
+                    <a href="#" style="display:block">Twitter/X — @musclebros_uk</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+    <div class="footer-inner">
+        <div>
+            <a href="#home" class="logo" style="font-size:1.3rem">MUSCLE<span>BROS</span></a>
+            <div class="footer-tagline">Building Men. Changing Lives. Strengthening Communities.</div>
+        </div>
+        <ul class="footer-links">
+            <li><a href="#mission">Mission</a></li>
+            <li><a href="#offer">What We Offer</a></li>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#stories">Stories</a></li>
+            <li><a href="#join">Join Free</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="footer-copy">
+            <div>Muscle Bros is a registered charity.</div>
+            <div style="margin-top:0.2rem">© 2025 Muscle Bros. All rights reserved.</div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // ─────────────────────────────────────────────────────────────────
+    // EMAIL CONFIG — Replace these three values with your own from
+    // https://www.emailjs.com (free account, takes 5 minutes to set up)
+    //
+    // Steps:
+    //   1. Sign up at emailjs.com
+    //   2. Connect your email account (Gmail works great)
+    //   3. Create an Email Template — use the template in the HTML
+    //      comments at the top of this file
+    //   4. Set the template's "To Email" field to: {{to_email}}
+    //   5. Set the Subject to: Welcome to Muscle Bros, {{first_name}}! 💪
+    //   6. Copy your Service ID, Template ID, and Public Key below
+    // ─────────────────────────────────────────────────────────────────
+    const CONFIG = {
+        serviceId:  'YOUR_SERVICE_ID',    // e.g. 'service_abc1234'
+        templateId: 'YOUR_TEMPLATE_ID',   // e.g. 'template_xyz5678'
+        publicKey:  'YOUR_PUBLIC_KEY'     // e.g. 'AbCdEfGhIjK12345'
+    };
+
+    // Initialise EmailJS
+    emailjs.init(CONFIG.publicKey);
+
+    // ─── FORM SUBMIT ───
+    async function submitForm(e) {
+        e.preventDefault();
+
+        const btn      = document.getElementById('submitBtn');
+        const success  = document.getElementById('successAlert');
+        const error    = document.getElementById('errorAlert');
+
+        success.style.display = 'none';
+        error.style.display   = 'none';
+
+        // Basic validation
+        const email = document.getElementById('email').value.trim();
+        if (!email || !email.includes('@')) {
+            error.textContent = '❌ Please enter a valid email address.';
+            error.style.display = 'block';
+            return;
+        }
+
+        btn.disabled    = true;
+        btn.textContent = 'Sending your application...';
+
+        const firstName  = document.getElementById('fName').value.trim();
+        const lastName   = document.getElementById('lName').value.trim();
+        const phone      = document.getElementById('phone').value.trim();
+        const age        = document.getElementById('age').value;
+        const city       = document.getElementById('city').value;
+        const experience = document.getElementById('exp').value;
+        const userMsg    = document.getElementById('msg').value.trim();
+
+        const params = {
+            to_email:   email,
+            to_name:    firstName,
+            first_name: firstName,
+            last_name:  lastName,
+            phone:      phone || 'Not provided',
+            age:        age,
+            city:       city,
+            experience: experience,
+            user_message: userMsg || 'No additional message.',
+            reply_to:   'hello@musclebros.org'
+        };
+
+        try {
+            if (CONFIG.serviceId === 'YOUR_SERVICE_ID') {
+                // Demo mode — no real EmailJS credentials yet
+                // Simulates a short delay and shows the success message
+                // Replace CONFIG values above to send real emails
+                await new Promise(r => setTimeout(r, 1800));
+            } else {
+                await emailjs.send(CONFIG.serviceId, CONFIG.templateId, params);
+            }
+
+            success.style.display = 'block';
+            document.getElementById('joinForm').reset();
+            success.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        } catch (err) {
+            console.error('EmailJS error:', err);
+            error.style.display = 'block';
+            error.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } finally {
+            btn.disabled    = false;
+            btn.textContent = 'Submit My Application →';
+        }
+    }
+
+    // ─── MOBILE NAV ───
+    function openNav() {
+        document.getElementById('mobileNav').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeNav() {
+        document.getElementById('mobileNav').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    // ─── NAV SCROLL HIGHLIGHT ───
+    const allSections = document.querySelectorAll('section[id]');
+    const links = document.querySelectorAll('.nav-links a[href^="#"]');
+
+    window.addEventListener('scroll', () => {
+        let current = '';
+        allSections.forEach(s => {
+            if (window.scrollY >= s.offsetTop - 100) current = s.id;
+        });
+        links.forEach(a => {
+            a.style.color = a.getAttribute('href') === '#' + current ? '#fff' : '';
+        });
+    }, { passive: true });
+</script>
+</body>
+</html>
